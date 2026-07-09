@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ليكي انتي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-night: #05050a;
+    --ink-night-2: #150c22;
+    --rose: #e85d75;
+    --rose-deep: #c93f57;
+    --gold: #e8b84b;
+    --cream: #f7ecdd;
+    --cream-dim: #d9c9b8;
+  }
+  *{ box-sizing: border-box; }
+  html, body{ margin:0; padding:0; }
+
+  body{
+    background: linear-gradient(180deg, var(--ink-night) 0%, var(--ink-night-2) 45%, #1a1226 100%);
+    color: var(--cream);
+    font-family: 'Tajawal', sans-serif;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .stars{ position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .star{
+    position: absolute; background: var(--cream); border-radius: 50%;
+    animation: twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle{ 0%,100%{opacity:.1; transform:scale(.7);} 50%{opacity:1; transform:scale(1.15);} }
+
+  .shimmer{
+    position: fixed; inset: -20%; z-index: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 40%, rgba(232,184,75,0.05) 48%,
+      rgba(255,255,255,0.1) 50%, rgba(232,184,75,0.05) 52%, transparent 60%);
+    background-size: 300% 300%;
+    animation: sweep 7s ease-in-out infinite;
+  }
+  @keyframes sweep{ 0%{background-position:120% 0%;} 50%{background-position:0% 100%;} 100%{background-position:120% 0%;} }
+
+  .rose{
+    position: fixed; bottom: -40px; font-size: 20px; opacity: .55;
+    pointer-events: none; z-index: 0; animation: rise linear infinite;
+    filter: drop-shadow(0 0 6px rgba(232,93,117,0.35));
+  }
+  @keyframes rise{
+    0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:.6; }
+    100%{ transform: translateY(-115vh) translateX(var(--drift,20px)) rotate(30deg); opacity:0; }
+  }
+
+  /* ---- intro section ---- */
+  .intro{
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 24px;
+  }
+
+  .typewriter{
+    font-family: 'Aref Ruqaa', serif;
+    font-weight: 700;
+    font-size: clamp(24px, 5.6vw, 40px);
+    line-height: 1.8;
+    max-width: 680px;
+    color: var(--gold);
+    text-shadow: 0 0 22px rgba(232,184,75,0.5), 0 0 45px rgba(232,184,75,0.25);
+    min-height: 6em;
+  }
+  .cursor{
+    display: inline-block;
+    width: 3px;
+    background: var(--gold);
+    margin-inline-start: 4px;
+    animation: blink 0.9s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{ opacity: 0; } }
+
+  .scrolldown{
+    margin-top: 50px;
+    font-size: 14px;
+    color: var(--cream-dim);
+    opacity: 0;
+    animation: fadein 1s ease forwards 0.5s, bob 1.6s ease-in-out infinite 1.5s;
+  }
+  @keyframes fadein{ to{ opacity: .75; } }
+  @keyframes bob{ 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(8px);} }
+  .scrolldown .arrow{ font-size: 22px; display:block; margin-top: 6px; }
+
+  /* ---- gallery section (mixed) ---- */
+  .soundbar{
+    position: fixed; top: 18px; left: 18px; z-index: 5;
+    display:flex; align-items:center; gap:10px;
+    background: rgba(21,12,34,0.75);
+    border: 1px solid rgba(232,184,75,0.3);
+    padding: 10px 16px; border-radius: 999px;
+    backdrop-filter: blur(8px);
+    cursor: pointer; font-size: 13px; color: var(--cream-dim);
+    transition: transform .15s ease, opacity .3s ease;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .soundbar.show{ opacity: 1; pointer-events: auto; }
+  .bars{ display:flex; align-items:flex-end; gap:2px; height:14px; }
+  .bars span{ width:3px; background: var(--rose); border-radius: 2px; animation: bounce 1s ease-in-out infinite; }
+  .bars span:nth-child(1){ height:40%; animation-delay:0s; }
+  .bars span:nth-child(2){ height:100%; animation-delay:.15s; }
+  .bars span:nth-child(3){ height:60%; animation-delay:.3s; }
+  .bars span:nth-child(4){ height:85%; animation-delay:.45s; }
+  .soundbar.paused .bars span{ animation-play-state: paused; height:30%; }
+  @keyframes bounce{ 0%,100%{ transform: scaleY(.4);} 50%{ transform: scaleY(1);} }
+
+  .gallery-header{
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 30px 20px 6px;
+  }
+  .eyebrow{
+    font-size: 13px; letter-spacing: 2px; color: var(--gold);
+    text-transform: uppercase; margin-bottom: 10px; opacity: .9;
+  }
+  .gallery-header h2{
+    font-family: 'Aref Ruqaa', serif;
+    font-size: clamp(24px, 5vw, 34px);
+    margin: 0;
+    color: var(--cream);
+  }
+
+  .board{
+    position: relative; z-index: 1;
+    max-width: 1100px;
+    margin: 20px auto 10px;
+    padding: 10px 5vw 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-auto-rows: 10px;
+    gap: 22px 26px;
+  }
+  .item{
+    border-radius: 8px; overflow: hidden;
+    box-shadow: 0 20px 40px -16px rgba(0,0,0,0.55);
+    transform: rotate(var(--tilt, 0deg));
+    transition: transform .25s ease;
+    position: relative;
+  }
+  .item:hover{ transform: rotate(0deg) scale(1.04); z-index: 3; }
+  .item.photo{ background: var(--cream); padding: 10px 10px 34px; }
+  .item.photo img{ width:100%; height:100%; object-fit:cover; display:block; border-radius:2px; background:#ccc; }
+  .item.photo .cap{
+    position:absolute; bottom:8px; left:0; right:0; text-align:center;
+    font-family:'Aref Ruqaa', serif; font-size:14px; color:#3a2a2a;
+  }
+  .item.video{ background:#000; border:1px solid rgba(232,184,75,0.25); }
+  .item.video video{ width:100%; height:100%; object-fit:cover; display:block; }
+  .item.video .tag{
+    position:absolute; bottom:8px; right:10px; font-size:11px; color: var(--cream-dim);
+    background: rgba(0,0,0,0.5); padding:3px 9px; border-radius:999px;
+  }
+
+  .closing{
+    position: relative; z-index: 1;
+    max-width: 520px; margin: 40px auto 70px; padding: 0 24px; text-align:center;
+  }
+  .closing .frame{
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    border: 1px solid rgba(232,184,75,0.25);
+    border-radius: 18px; padding: 30px 24px; backdrop-filter: blur(6px);
+  }
+  .closing p{
+    font-family:'Aref Ruqaa', serif;
+    font-size: clamp(19px, 4vw, 24px);
+    line-height: 1.9; color: var(--cream); margin: 0;
+  }
+  .signature{ margin-top: 14px; font-size: 14px; color: var(--gold); letter-spacing: 1px; }
+
+  @media (prefers-reduced-motion: reduce){
+    .rose, .star, .bars span{ animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="shimmer"></div>
+
+<div class="soundbar" id="soundbar">
+  <div class="bars"><span></span><span></span><span></span><span></span></div>
+  <span id="soundLabel">بتشتغل دلوقتي</span>
+</div>
+<audio id="song" src="assets/song.mp3" loop></audio>
+
+<section class="intro">
+  <div class="typewriter" id="typewriter"><span class="cursor">&nbsp;</span></div>
+  <div class="scrolldown">
+    اسحبي لتحت
+    <span class="arrow">⌄</span>
+  </div>
+</section>
+
+<div class="gallery-header">
+  <div class="eyebrow">من كل قلبي</div>
+  <h2>لحظاتنا، كلها مع بعض</h2>
+</div>
+
+<div class="board" id="board"></div>
+
+<div class="closing">
+  <div class="frame">
+    <p>مهما اتلغبطت الأيام والصور... انتي دايمًا هتفضلي أوضح حاجة في دماغي وقلبي.</p>
+    <div class="signature">بحبك 🤍</div>
+  </div>
+</div>
+
+<script>
+  // stars
+  const starsWrap = document.getElementById('stars');
+  for(let i=0;i<130;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random()*2 + 1;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.top = Math.random()*100 + 'vh';
+    s.style.animationDuration = (2 + Math.random()*3) + 's';
+    s.style.animationDelay = (Math.random()*4) + 's';
+    starsWrap.appendChild(s);
+  }
+
+  // floating roses
+  function spawnRose(){
+    const r = document.createElement('div');
+    r.className = 'rose';
+    r.textContent = ['🌹','🌷','✨','💗'][Math.floor(Math.random()*4)];
+    r.style.left = Math.random()*100 + 'vw';
+    r.style.setProperty('--drift', (Math.random()*60-30) + 'px');
+    r.style.animationDuration = (7 + Math.random()*5) + 's';
+    document.body.appendChild(r);
+    setTimeout(()=>r.remove(), 13000);
+  }
+  setInterval(spawnRose, 900);
+
+  // typewriter effect (emoji-safe)
+  const fullText = 'انتي احلي حاجة في دنيتي وكل حياتي وروحي ومقدرش استغني عنك\nLove forever ♾️ 🐣';
+  const twEl = document.getElementById('typewriter');
+  const chars = Array.from(fullText);
+  let idx = 0;
+
+  function typeNext(){
+    if (idx < chars.length){
+      const ch = chars[idx];
+      const textNode = document.createTextNode(ch === '\n' ? '' : ch);
+      if (ch === '\n') {
+        twEl.insertBefore(document.createElement('br'), twEl.lastElementChild);
+      } else {
+        twEl.insertBefore(textNode, twEl.lastElementChild);
+      }
+      idx++;
+      setTimeout(typeNext, 65);
+    }
+  }
+  setTimeout(typeNext, 500);
+
+  // mixed gallery data
+  const photos = [
+    { src: 'assets/photo01.jpg', cap: 'أحلى ابتسامة شفتها' },
+    { src: 'assets/photo02.jpg', cap: 'يوم كنتي مبسوطة كده' },
+    { src: 'assets/photo03.jpg', cap: 'حتى وانتي مستخبية، حلوة' },
+    { src: 'assets/photo04.jpg', cap: 'عيونك دي بتقول كل حاجة' },
+    { src: 'assets/photo05.jpg', cap: 'شقاوتك اللي بحبها' },
+    { src: 'assets/photo06.jpg', cap: 'وانتي بتتعبي نفسك برضو حلوة' },
+    { src: 'assets/photo07.jpg', cap: 'دلوعة زيك محدش' },
+    { src: 'assets/photo08.jpg', cap: 'كل ستايل بتعمليه عاجبني' },
+    { src: 'assets/photo09.jpg', cap: 'ضحكتك دي أد الدنيا كلها' },
+    { src: 'assets/photo10.jpg', cap: 'أميرة من غير تاج' },
+    { src: 'assets/photo11.jpg', cap: 'وحتى وانتي زعلانة، حلوة' },
+    { src: 'assets/photo12.jpg', cap: 'يوم من أحلى الأيام' },
+    { src: 'assets/photo13.jpg', cap: 'دي ابتسامة تسرق القلب' },
+    { src: 'assets/photo14.jpg', cap: 'إيدينا بتلاقي بعض دايمًا' },
+  ];
+  const videos = [
+    'assets/vid01.mp4','assets/vid02.mp4','assets/vid03.mp4',
+    'assets/vid04.mp4','assets/vid05.mp4','assets/vid06.mp4','assets/vid07.mp4',
+  ];
+
+  let items = [
+    ...photos.map(p => ({ type:'photo', src:p.src, cap:p.cap })),
+    ...videos.map(v => ({ type:'video', src:v })),
+  ];
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+
+  const spanOptions = [{rows:30},{rows:34},{rows:26}];
+  const board = document.getElementById('board');
+  const videoEls = [];
+
+  items.forEach((it,i) => {
+    const card = document.createElement('div');
+    const span = spanOptions[i % spanOptions.length];
+    const tilt = (Math.random()*8-4).toFixed(1);
+    card.style.setProperty('--tilt', tilt+'deg');
+    card.style.gridRow = `span ${span.rows}`;
+    if (it.type === 'photo'){
+      card.className = 'item photo';
+      card.innerHTML = `<img src="${it.src}" alt="ذكرى حلوة" loading="lazy"><span class="cap">${it.cap}</span>`;
+    } else {
+      card.className = 'item video';
+      card.innerHTML = `<video src="${it.src}" muted loop playsinline preload="metadata"></video><span class="tag">بدون صوت</span>`;
+    }
+    board.appendChild(card);
+    if (it.type === 'video') videoEls.push(card.querySelector('video'));
+  });
+
+  const vidObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const v = entry.target;
+      if (entry.isIntersecting) v.play().catch(()=>{});
+      else v.pause();
+    });
+  }, { threshold: 0.6 });
+  videoEls.forEach(v => vidObserver.observe(v));
+
+  // audio: start when gallery header enters view (i.e. user scrolled down)
+  const song = document.getElementById('song');
+  const soundbar = document.getElementById('soundbar');
+  const soundLabel = document.getElementById('soundLabel');
+  let songStarted = false;
+
+  function tryPlay(){
+    song.play().then(() => {
+      soundbar.classList.remove('paused');
+      soundLabel.textContent = 'بتشتغل دلوقتي';
+    }).catch(() => {
+      soundbar.classList.add('paused');
+      soundLabel.textContent = 'دوسي عشان الأغنية تشتغل';
+    });
+  }
+
+  const galleryHeader = document.querySelector('.gallery-header');
+  const galleryObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting && !songStarted){
+        songStarted = true;
+        soundbar.classList.add('show');
+        tryPlay();
+      }
+    });
+  }, { threshold: 0.2 });
+  galleryObserver.observe(galleryHeader);
+
+  soundbar.addEventListener('click', () => {
+    if (song.paused) tryPlay();
+    else {
+      song.pause();
+      soundbar.classList.add('paused');
+      soundLabel.textContent = 'الأغنية متوقفة';
+    }
+  });
+
+  document.body.addEventListener('click', function once(){
+    if (songStarted && song.paused) tryPlay();
+  });
+</script>
+</body>
+</html>
